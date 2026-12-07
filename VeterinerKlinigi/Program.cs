@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
 });
+
+// Servis katmanı: iş kuralları burada. MVC, API ve MCP aynı servisleri kullanır.
+// AddScoped: her HTTP isteği için bir nesne oluşturulur (DbContext ile aynı yaşam süresi).
+builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IAsiService, AsiService>();
+builder.Services.AddScoped<IRaporService, RaporService>();
 
 builder.Services.AddControllersWithViews();
 
