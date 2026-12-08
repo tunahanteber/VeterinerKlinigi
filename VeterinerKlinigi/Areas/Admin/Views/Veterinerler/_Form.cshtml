@@ -1,0 +1,117 @@
+@model VeterinerFormViewModel
+@* Ekle ve Düzenle sayfalarının ortak formu *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row g-4">
+    @* ---------- Sol sütun: kişisel bilgiler ve giriş hesabı ---------- *@
+    <div class="col-lg-6">
+        <h2 class="h6 text-uppercase text-muted">Kişisel Bilgiler</h2>
+        <div class="row">
+            <div class="col-sm-4 mb-3">
+                <label asp-for="Unvan" class="form-label"></label>
+                <input asp-for="Unvan" class="form-control" placeholder="Vet. Hek." />
+                <span asp-validation-for="Unvan" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label asp-for="Soyad" class="form-label"></label>
+                <input asp-for="Soyad" class="form-control" />
+                <span asp-validation-for="Soyad" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Telefon" class="form-label"></label>
+            <input asp-for="Telefon" class="form-control" />
+            <span asp-validation-for="Telefon" class="text-danger small"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Biyografi" class="form-label"></label>
+            <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Biyografi" class="text-danger small"></span>
+        </div>
+
+        <h2 class="h6 text-uppercase text-muted">Giriş Hesabı (Veteriner rolü)</h2>
+        <div class="mb-3">
+            <label asp-for="Eposta" class="form-label"></label>
+            <input asp-for="Eposta" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Eposta" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Sifre" class="form-label">
+                @(Model.Id == 0 ? "Şifre" : "Yeni Şifre (değiştirmek istemiyorsanız boş bırakın)")
+            </label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="text-danger small"></span>
+        </div>
+    </div>
+
+    @* ---------- Sağ sütun: uzmanlık ve hizmet seçimi ---------- *@
+    <div class="col-lg-6">
+        <h2 class="h6 text-uppercase text-muted">Uzmanlık Alanları</h2>
+        <div class="mb-4">
+            @* Aynı name'e sahip onay kutuları List<int> olarak bağlanır: SecilenUzmanlikIdleri=1&SecilenUzmanlikIdleri=3 *@
+            @foreach (var u in Model.TumUzmanliklar)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="uzmanlik_@u.Id"
+                           name="SecilenUzmanlikIdleri" value="@u.Id"
+                           checked="@Model.SecilenUzmanlikIdleri.Contains(u.Id)" />
+                    <label class="form-check-label" for="uzmanlik_@u.Id">@u.Ad</label>
+                </div>
+            }
+        </div>
+
+        <h2 class="h6 text-uppercase text-muted">Verebildiği Hizmetler</h2>
+        <div class="mb-2">
+            @foreach (var h in Model.TumHizmetler)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="hizmet_@h.Id"
+                           name="SecilenHizmetIdleri" value="@h.Id"
+                           checked="@Model.SecilenHizmetIdleri.Contains(h.Id)" />
+                    <label class="form-check-label" for="hizmet_@h.Id">
+                        @h.Ad <span class="text-muted small">(@h.SureDakika dk)</span>
+                        @if (!h.AktifMi) { <span class="badge text-bg-secondary">Pasif</span> }
+                    </label>
+                </div>
+            }
+        </div>
+        <span asp-validation-for="SecilenHizmetIdleri" class="text-danger small"></span>
+    </div>
+</div>
+
+@* ---------- Müsaitlik saatleri ---------- *@
+<h2 class="h6 text-uppercase text-muted mt-4">Haftalık Müsaitlik</h2>
+<p class="text-muted small mb-2">
+    Hayvan sahipleri yalnızca bu saatlere randevu alabilir. Kliniğin kapalı olduğu saatler ayrıca engellenir.
+</p>
+<span asp-validation-for="Musaitlikler" class="text-danger small"></span>
+
+<table class="table align-middle" style="max-width: 720px;">
+    <thead>
+        <tr><th>Gün</th><th>Çalışıyor</th><th>Başlangıç</th><th>Bitiş</th></tr>
+    </thead>
+    <tbody>
+        @for (var i = 0; i < Model.Musaitlikler.Count; i++)
+        {
+            <tr>
+                <td class="fw-semibold">
+                    <input type="hidden" asp-for="Musaitlikler[i].Gun" />
+                    @Model.Musaitlikler[i].Gun.TurkceAd()
+                </td>
+                <td><input asp-for="Musaitlikler[i].CalisiyorMu" class="form-check-input" /></td>
+                <td><input asp-for="Musaitlikler[i].BaslangicSaati" type="time" asp-format="{0:HH:mm}" class="form-control form-control-sm" /></td>
+                <td>
+                    <input asp-for="Musaitlikler[i].BitisSaati" type="time" asp-format="{0:HH:mm}" class="form-control form-control-sm" />
+                    <span asp-validation-for="Musaitlikler[i].BitisSaati" class="text-danger small"></span>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

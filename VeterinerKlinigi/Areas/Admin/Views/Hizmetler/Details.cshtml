@@ -1,0 +1,44 @@
+@using System.Globalization
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+    var tr = new CultureInfo("tr-TR");
+}
+
+<h1 class="h3 mb-3">@Model.Ad</h1>
+
+<div class="card mb-3" style="max-width: 720px;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Açıklama</dt>
+            <dd class="col-sm-8">@(Model.Aciklama ?? "-")</dd>
+
+            <dt class="col-sm-4">Süre</dt>
+            <dd class="col-sm-8">@Model.SureDakika dakika</dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@Model.Ucret.ToString("N2", tr) ₺</dd>
+
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8">@(Model.AktifMi ? "Aktif" : "Pasif")</dd>
+
+            <dt class="col-sm-4">Toplam randevu</dt>
+            <dd class="col-sm-8">@ViewBag.RandevuSayisi</dd>
+
+            <dt class="col-sm-4">Bu hizmeti veren hekimler</dt>
+            <dd class="col-sm-8">
+                @if (Model.Veterinerler.Any())
+                {
+                    @string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad))
+                }
+                else
+                {
+                    <span class="text-danger">Henüz hiçbir hekim atanmadı.</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>

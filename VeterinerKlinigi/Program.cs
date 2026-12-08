@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
@@ -54,7 +56,17 @@ builder.Services.AddScoped<IRandevuService, RandevuService>();
 builder.Services.AddScoped<IAsiService, AsiService>();
 builder.Services.AddScoped<IRaporService, RaporService>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Model bağlama (sunucu tarafı) hata mesajlarını Türkçeleştiriyoruz.
+    // Örn: Ücret alanına "abc" yazılırsa İngilizce yerine Türkçe uyarı çıkar.
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} alanı sayı olmalıdır.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} alanı için geçersiz.");
+    mesajlar.SetValueIsInvalidAccessor(deger => $"'{deger}' değeri geçersiz.");
+    mesajlar.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı boş bırakılamaz.");
+    mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+});
 
 var app = builder.Build();
 
@@ -76,12 +88,28 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Türkçe kültür: ondalık ayırıcı virgül (750,50), tarih biçimi gg.aa.yyyy, gün/ay adları Türkçe.
+var turkce = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkce),
+    SupportedCultures = new[] { turkce },
+    SupportedUICultures = new[] { turkce }
+});
+
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Area rotası (ör. /Admin/Hizmetler/Edit/3). Varsayılan rotadan ÖNCE tanımlanmalı.
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

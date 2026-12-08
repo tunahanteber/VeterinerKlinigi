@@ -1,0 +1,71 @@
+@model KlinikViewModel
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<h1 class="h3 mb-3">Klinik Bilgileri</h1>
+
+<form asp-action="Index" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Eposta" class="form-label"></label>
+                    <input asp-for="Eposta" class="form-control" />
+                    <span asp-validation-for="Eposta" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Adres" class="form-label"></label>
+                    <input asp-for="Adres" class="form-control" />
+                    <span asp-validation-for="Adres" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5">Haftalık Çalışma Saatleri</h2>
+    <p class="text-muted small">Randevular yalnızca kliniğin açık olduğu saatlere ve hekimin müsaitliğine göre alınabilir.</p>
+
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Gün</th><th>Kapalı</th><th>Açılış</th><th>Kapanış</th></tr>
+        </thead>
+        <tbody>
+            @* Liste bağlama: input adları CalismaSaatleri[0].AcilisSaati, CalismaSaatleri[1]... şeklinde oluşur *@
+            @for (var i = 0; i < Model.CalismaSaatleri.Count; i++)
+            {
+                <tr>
+                    <td class="fw-semibold">
+                        <input type="hidden" asp-for="CalismaSaatleri[i].Gun" />
+                        @Model.CalismaSaatleri[i].Gun.TurkceAd()
+                    </td>
+                    <td><input asp-for="CalismaSaatleri[i].KapaliMi" class="form-check-input" /></td>
+                    <td><input asp-for="CalismaSaatleri[i].AcilisSaati" type="time" asp-format="{0:HH:mm}" class="form-control form-control-sm" /></td>
+                    <td>
+                        <input asp-for="CalismaSaatleri[i].KapanisSaati" type="time" asp-format="{0:HH:mm}" class="form-control form-control-sm" />
+                        <span asp-validation-for="CalismaSaatleri[i].KapanisSaati" class="text-danger small"></span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

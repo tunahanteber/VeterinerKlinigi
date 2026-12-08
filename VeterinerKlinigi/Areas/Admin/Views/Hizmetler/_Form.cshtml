@@ -1,0 +1,36 @@
+@model Hizmet
+@* Ekle ve Düzenle sayfalarının ortak form alanları *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="SureDakika" class="form-label"></label>
+        <input asp-for="SureDakika" class="form-control" min="5" max="480" step="5" />
+        <span asp-validation-for="SureDakika" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Ucret" class="form-label"></label>
+        <input asp-for="Ucret" class="form-control" placeholder="Örn: 750 veya 750,50" />
+        <span asp-validation-for="Ucret" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="AktifMi" class="form-check-input" />
+    <label asp-for="AktifMi" class="form-check-label"></label>
+    <div class="form-text">Pasif hizmetler için yeni randevu alınamaz.</div>
+</div>

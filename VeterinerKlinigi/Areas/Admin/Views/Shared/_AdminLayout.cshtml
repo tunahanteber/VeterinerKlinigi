@@ -1,0 +1,30 @@
+@{
+    // İç içe layout: Admin menüsü + sayfa içeriği, ana sitenin _Layout'u içinde gösterilir.
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <div class="col-lg-2 mb-3">
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action @Aktif("Panel")" asp-area="Admin" asp-controller="Panel" asp-action="Index">Panel</a>
+            <a class="list-group-item list-group-item-action @Aktif("Klinik")" asp-area="Admin" asp-controller="Klinik" asp-action="Index">Klinik Bilgileri</a>
+            <a class="list-group-item list-group-item-action @Aktif("Hizmetler")" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+            <a class="list-group-item list-group-item-action @Aktif("Uzmanliklar")" asp-area="Admin" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık Alanları</a>
+            <a class="list-group-item list-group-item-action @Aktif("Veterinerler")" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+        </div>
+    </div>
+    <div class="col-lg-10">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}
+
+@functions {
+    // Şu an açık olan menü öğesini vurgular.
+    string Aktif(string controller) =>
+        string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), controller, StringComparison.OrdinalIgnoreCase)
+            ? "active" : string.Empty;
+}

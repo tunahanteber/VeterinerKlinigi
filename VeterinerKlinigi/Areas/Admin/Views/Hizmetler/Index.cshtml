@@ -1,0 +1,53 @@
+@using System.Globalization
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var randevuSayilari = (Dictionary<int, int>)ViewBag.RandevuSayilari;
+    var tr = new CultureInfo("tr-TR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Hizmetler</h1>
+    <a asp-action="Create" class="btn btn-success">+ Yeni Hizmet</a>
+</div>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Hizmet</th>
+            <th>Süre</th>
+            <th>Ücret</th>
+            <th>Veteriner</th>
+            <th>Randevu</th>
+            <th>Durum</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.Ad</td>
+                <td>@h.SureDakika dk</td>
+                <td>@h.Ucret.ToString("N2", tr) ₺</td>
+                <td>@h.Veterinerler.Count</td>
+                <td>@randevuSayilari.GetValueOrDefault(h.Id)</td>
+                <td>
+                    @if (h.AktifMi)
+                    {
+                        <span class="badge text-bg-success">Aktif</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">Pasif</span>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

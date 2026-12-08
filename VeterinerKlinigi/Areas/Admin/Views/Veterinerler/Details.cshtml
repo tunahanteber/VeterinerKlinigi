@@ -1,0 +1,67 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+}
+
+<h1 class="h3 mb-3">@Model.AdSoyad</h1>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Telefon</dt>
+                    <dd class="col-sm-7">@(Model.Telefon ?? "-")</dd>
+
+                    <dt class="col-sm-5">Giriş e-postası</dt>
+                    <dd class="col-sm-7">@(Model.Kullanici?.Email ?? "Hesap yok")</dd>
+
+                    <dt class="col-sm-5">Uzmanlık alanları</dt>
+                    <dd class="col-sm-7">@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad))</dd>
+
+                    <dt class="col-sm-5">Hizmetler</dt>
+                    <dd class="col-sm-7">@string.Join(", ", Model.Hizmetler.Select(h => h.Ad))</dd>
+
+                    <dt class="col-sm-5">Yaklaşan randevu</dt>
+                    <dd class="col-sm-7">@ViewBag.YaklasanRandevuSayisi</dd>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Biyografi))
+                {
+                    <hr />
+                    <p class="mb-0">@Model.Biyografi</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Haftalık Müsaitlik</h2>
+                <table class="table table-sm mb-0">
+                    @foreach (var gun in GunUzantilari.HaftaninGunleri)
+                    {
+                        var kayit = Model.MusaitlikSaatleri.FirstOrDefault(m => m.Gun == gun);
+                        <tr>
+                            <td>@gun.TurkceAd()</td>
+                            <td>
+                                @if (kayit != null)
+                                {
+                                    <span>@kayit.BaslangicSaati.ToString("HH:mm") - @kayit.BitisSaati.ToString("HH:mm")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Çalışmıyor</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+</div>
