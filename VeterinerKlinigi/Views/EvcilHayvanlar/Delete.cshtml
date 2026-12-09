@@ -1,0 +1,29 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil Hayvanı Sil";
+    var aktifRandevu = (int)ViewBag.AktifRandevuSayisi;
+}
+
+<h1 class="h3 mb-3">Evcil Hayvanı Sil</h1>
+
+<div class="card border-danger" style="max-width: 720px;">
+    <div class="card-body">
+        <p><strong>@Model.Ad</strong> kaydını silmek istediğinize emin misiniz?</p>
+
+        @if (aktifRandevu > 0)
+        {
+            <div class="alert alert-warning">
+                @Model.Ad için <strong>@aktifRandevu</strong> yaklaşan randevu var, bu yüzden silinemez. Önce randevuları iptal etmelisiniz.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Geri Dön</a>
+        }
+        else
+        {
+            <p class="text-muted small">Tüm aşı kayıtları ve geçmiş randevu bilgileri de silinecek. Bu işlem geri alınamaz.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

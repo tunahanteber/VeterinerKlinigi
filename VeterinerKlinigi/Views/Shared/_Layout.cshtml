@@ -27,6 +27,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="UygunSaatler" asp-action="Index">Müsait Saatler</a>
                         </li>
+                        @if (User.IsInRole(VeterinerKlinigi.Models.Roller.Uye))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                        }
                         @if (User.IsInRole(VeterinerKlinigi.Models.Roller.Admin))
                         {
                             <li class="nav-item">

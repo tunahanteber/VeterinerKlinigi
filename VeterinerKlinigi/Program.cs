@@ -89,6 +89,10 @@ else
 
 app.UseHttpsRedirection();
 
+// Çalışma anında yüklenen dosyalar (wwwroot/uploads altındaki hayvan fotoğrafları) için.
+// MapStaticAssets sadece derleme anında var olan dosyaları sunar; yüklenen fotoğraflar için bu satır gerekli.
+app.UseStaticFiles();
+
 // Türkçe kültür: ondalık ayırıcı virgül (750,50), tarih biçimi gg.aa.yyyy, gün/ay adları Türkçe.
 var turkce = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions

@@ -11,10 +11,11 @@ namespace VeterinerKlinigi.Models
         public EvcilHayvan? EvcilHayvan { get; set; }
 
         [Required(ErrorMessage = "Aşı adı zorunludur.")]
-        [StringLength(100)]
+        [StringLength(100, ErrorMessage = "Aşı adı en fazla 100 karakter olabilir.")]
         [Display(Name = "Aşı Adı")]
         public string AsiAdi { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Aşının yapıldığı tarih zorunludur.")]
         [Display(Name = "Yapıldığı Tarih")]
         [DataType(DataType.Date)]
         public DateOnly YapilmaTarihi { get; set; }
@@ -24,7 +25,7 @@ namespace VeterinerKlinigi.Models
         [DataType(DataType.Date)]
         public DateOnly? SonrakiDozTarihi { get; set; }
 
-        [StringLength(500)]
+        [StringLength(500, ErrorMessage = "Not en fazla 500 karakter olabilir.")]
         [Display(Name = "Notlar")]
         public string? Notlar { get; set; }
     }

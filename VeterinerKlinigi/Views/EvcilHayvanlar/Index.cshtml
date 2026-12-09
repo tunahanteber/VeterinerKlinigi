@@ -1,0 +1,59 @@
+@using System.Globalization
+@using VeterinerKlinigi.Dtos
+@using VeterinerKlinigi.Yardimcilar
+@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    var siradakiAsilar = (Dictionary<int, AsiKaydiDto?>)ViewBag.SiradakiAsilar;
+    var tr = new CultureInfo("tr-TR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Evcil Hayvanlarım</h1>
+    <a asp-action="Create" class="btn btn-success">+ Yeni Evcil Hayvan</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı evcil hayvanınız yok. Randevu alabilmek için önce evcil hayvanınızı ekleyin.
+    </div>
+}
+
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        var asi = siradakiAsilar.GetValueOrDefault(h.Id);
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                @if (h.FotografYolu != null)
+                {
+                    <img src="@h.FotografYolu" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@h.Ad" />
+                }
+                else
+                {
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center text-muted" style="height: 200px;">
+                        Fotoğraf yok
+                    </div>
+                }
+                <div class="card-body">
+                    <h2 class="h5 card-title mb-1">@h.Ad</h2>
+                    <div class="text-muted small mb-2">
+                        @h.Tur.GorunenAd() · @(h.Irk ?? "Irk belirtilmemiş") · @YasHesaplama.YasMetni(h.DogumTarihi) · @h.Kilo.ToString("0.##", tr) kg
+                    </div>
+                    @if (asi != null)
+                    {
+                        <span class="badge @(asi.GecikmisMi ? "text-bg-danger" : "text-bg-warning")">
+                            Sıradaki aşı: @asi.AsiAdi (@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy")))
+                        </span>
+                    }
+                </div>
+                <div class="card-footer bg-white">
+                    <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Detay ve Aşılar</a>
+                    <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

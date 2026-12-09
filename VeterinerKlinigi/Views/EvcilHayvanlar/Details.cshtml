@@ -1,0 +1,106 @@
+@using System.Globalization
+@using VeterinerKlinigi.Dtos
+@using VeterinerKlinigi.Yardimcilar
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var takvim = (AsiTakvimiDto?)ViewBag.AsiTakvimi;
+    var tr = new CultureInfo("tr-TR");
+
+    // Yaklaşan aşı rozetinin rengi ve yazısı
+    string Renk(AsiKaydiDto a) => a.GecikmisMi ? "text-bg-danger" : a.KalanGun <= 30 ? "text-bg-warning" : "text-bg-success";
+    string Etiket(AsiKaydiDto a) => a.GecikmisMi ? $"{-a.KalanGun} gün gecikti"
+                                  : a.KalanGun == 0 ? "Bugün"
+                                  : $"{a.KalanGun} gün kaldı";
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        @if (Model.FotografYolu != null)
+        {
+            <img src="@Model.FotografYolu" class="img-fluid rounded shadow-sm" alt="@Model.Ad" />
+        }
+        else
+        {
+            <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted" style="height: 240px;">Fotoğraf yok</div>
+        }
+    </div>
+    <div class="col-md-8">
+        <h1 class="h3">@Model.Ad</h1>
+        <dl class="row">
+            <dt class="col-sm-4">Türü</dt>
+            <dd class="col-sm-8">@Model.Tur.GorunenAd()</dd>
+
+            <dt class="col-sm-4">Irkı</dt>
+            <dd class="col-sm-8">@(Model.Irk ?? "-")</dd>
+
+            <dt class="col-sm-4">Doğum tarihi</dt>
+            <dd class="col-sm-8">
+                <span>@Model.DogumTarihi.ToString("dd.MM.yyyy")</span>
+                <span class="text-muted">(@YasHesaplama.YasMetni(Model.DogumTarihi))</span>
+            </dd>
+
+            <dt class="col-sm-4">Kilo</dt>
+            <dd class="col-sm-8">@Model.Kilo.ToString("0.##", tr) kg</dd>
+        </dl>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Tüm Hayvanlarım</a>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h4 mb-0">Aşı Takvimi</h2>
+    <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-success btn-sm">+ Aşı Kaydı Ekle</a>
+</div>
+
+@* ---------- Yaklaşan aşılar (AsiService hesaplar) ---------- *@
+<h3 class="h6 text-uppercase text-muted mt-3">Yaklaşan Dozlar</h3>
+@if (takvim == null || !takvim.YaklasanAsilar.Any())
+{
+    <p class="text-muted">Planlanmış bir sonraki doz yok.</p>
+}
+else
+{
+    <ul class="list-group mb-4" style="max-width: 640px;">
+        @foreach (var a in takvim.YaklasanAsilar)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <strong>@a.AsiAdi</strong>
+                    <span class="text-muted">· @(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))</span>
+                </span>
+                <span class="badge @Renk(a)">@Etiket(a)</span>
+            </li>
+        }
+    </ul>
+}
+
+@* ---------- Geçmiş aşılar ---------- *@
+<h3 class="h6 text-uppercase text-muted">Aşı Geçmişi</h3>
+@if (takvim == null || !takvim.GecmisAsilar.Any())
+{
+    <p class="text-muted">Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var a in takvim.GecmisAsilar)
+            {
+                <tr>
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
