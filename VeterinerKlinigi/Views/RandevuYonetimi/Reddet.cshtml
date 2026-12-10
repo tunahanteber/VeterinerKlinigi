@@ -1,0 +1,27 @@
+@using System.Globalization
+@model Randevu
+@{
+    ViewData["Title"] = "Randevuyu Reddet";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<h1 class="h3 mb-3">Randevuyu Reddet</h1>
+
+<div class="card border-danger" style="max-width: 680px;">
+    <div class="card-body">
+        <p>
+            <strong>@Model.EvcilHayvan?.Ad</strong> -
+            <span>@Model.Hizmet?.Ad</span>,
+            <span>@Model.BaslangicZamani.ToString("d MMMM yyyy dddd HH:mm", tr)</span>
+        </p>
+        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+            <div class="mb-3">
+                <label for="redNedeni" class="form-label">Red nedeni (hayvan sahibi görecek)</label>
+                <textarea id="redNedeni" name="redNedeni" class="form-control" rows="3" maxlength="500"
+                          placeholder="Örn: Bu saatte acil bir operasyon var, lütfen başka bir saat seçin."></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger">Reddet</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

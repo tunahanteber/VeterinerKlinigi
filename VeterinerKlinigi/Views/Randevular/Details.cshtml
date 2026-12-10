@@ -1,0 +1,77 @@
+@using System.Globalization
+@using VeterinerKlinigi.Yardimcilar
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var tr = new CultureInfo("tr-TR");
+    var iptalEdilebilir = Model.BaslangicZamani > DateTime.Now &&
+        (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi);
+}
+
+<h1 class="h3 mb-3">Randevu Detayı</h1>
+
+<div class="card mb-3" style="max-width: 760px;">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8"><span class="badge @Model.Durum.DurumRengi()">@Model.Durum.GorunenAd()</span></dd>
+
+            <dt class="col-sm-4">Tarih ve saat</dt>
+            <dd class="col-sm-8">
+                <span>@Model.BaslangicZamani.ToString("d MMMM yyyy dddd, HH:mm", tr)</span>
+                <span>- @Model.BitisZamani.ToString("HH:mm")</span>
+            </dd>
+
+            <dt class="col-sm-4">Evcil hayvan</dt>
+            <dd class="col-sm-8">@Model.EvcilHayvan?.Ad</dd>
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@Model.Hizmet?.Ad (@Model.SureDakika dk)</dd>
+
+            <dt class="col-sm-4">Hekim</dt>
+            <dd class="col-sm-8">@Model.Veteriner?.AdSoyad</dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@Model.Ucret.ToString("N2", tr) ₺</dd>
+
+            @if (!string.IsNullOrWhiteSpace(Model.SahipNotu))
+            {
+                <dt class="col-sm-4">Notunuz</dt>
+                <dd class="col-sm-8">@Model.SahipNotu</dd>
+            }
+
+            @if (Model.Durum == RandevuDurumu.Reddedildi)
+            {
+                <dt class="col-sm-4">Red nedeni</dt>
+                <dd class="col-sm-8 text-danger">@(Model.RedNedeni ?? "Belirtilmedi")</dd>
+            }
+        </dl>
+    </div>
+</div>
+
+@if (Model.MuayeneNotu != null)
+{
+    <div class="card border-success mb-3" style="max-width: 760px;">
+        <div class="card-header bg-success-subtle fw-semibold">Muayene Notu</div>
+        <div class="card-body">
+            <p class="mb-2"><strong>Bulgular / Teşhis:</strong> @Model.MuayeneNotu.Teshis</p>
+            @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu.Tedavi))
+            {
+                <p class="mb-2"><strong>Uygulanan tedavi:</strong> @Model.MuayeneNotu.Tedavi</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu.Oneriler))
+            {
+                <p class="mb-0"><strong>Öneriler:</strong> @Model.MuayeneNotu.Oneriler</p>
+            }
+        </div>
+    </div>
+}
+
+@if (iptalEdilebilir)
+{
+    <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" class="d-inline"
+          onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+        <button type="submit" class="btn btn-outline-danger">Randevuyu İptal Et</button>
+    </form>
+}
+<a asp-action="Index" class="btn btn-outline-secondary">Randevularım</a>

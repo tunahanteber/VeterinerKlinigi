@@ -1,0 +1,45 @@
+@using System.Globalization
+@model VeterinerKlinigi.Models.ViewModels.MuayeneNotuViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var randevu = (Randevu)ViewBag.Randevu;
+    var tr = new CultureInfo("tr-TR");
+}
+
+<h1 class="h3 mb-1">Muayene Notu</h1>
+<p class="text-muted mb-3">
+    <span>@randevu.EvcilHayvan?.Ad</span> ·
+    <span>@randevu.Hizmet?.Ad</span> ·
+    <span>@randevu.BaslangicZamani.ToString("d MMMM yyyy HH:mm", tr)</span>
+</p>
+
+<div class="card" style="max-width: 760px;">
+    <div class="card-body">
+        <form asp-action="MuayeneNotu" asp-route-id="@randevu.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Teshis" class="form-label"></label>
+                <textarea asp-for="Teshis" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Teshis" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tedavi" class="form-label"></label>
+                <textarea asp-for="Tedavi" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Tedavi" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Oneriler" class="form-label"></label>
+                <textarea asp-for="Oneriler" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Oneriler" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Details" asp-route-id="@randevu.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,146 @@
+@model VeterinerKlinigi.Models.ViewModels.RandevuFormViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<h1 class="h3 mb-3">Randevu Al</h1>
+
+<div class="row g-4">
+    @* ---------- Sol: form ---------- *@
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    @* Servisten gelen çakışma/uygunluk uyarısı burada görünür *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="(SelectList)ViewBag.Hayvanlar" class="form-select">
+                            <option value="">-- Evcil hayvan seçin --</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" asp-items="(SelectList)ViewBag.Hizmetler" class="form-select">
+                            <option value="">-- Hizmet seçin --</option>
+                        </select>
+                        <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" class="form-control" min="@bugun" />
+                        <span asp-validation-for="Tarih" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-7 mb-3">
+                            <label asp-for="VeterinerId" class="form-label"></label>
+                            <select asp-for="VeterinerId" asp-items="(SelectList)ViewBag.Veterinerler" class="form-select">
+                                <option value="">-- Hekim seçin --</option>
+                            </select>
+                            <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-5 mb-3">
+                            <label asp-for="Saat" class="form-label"></label>
+                            <input asp-for="Saat" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                            <span asp-validation-for="Saat" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="form-text mb-3">
+                        Sağdaki listeden bir saate tıklarsanız hekim ve saat otomatik seçilir.
+                        Saati elle de girebilirsiniz; uygun değilse sistem nedenini gösterir.
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SahipNotu" class="form-label"></label>
+                        <textarea asp-for="SahipNotu" class="form-control" rows="2" placeholder="Örn: Son iki gündür iştahsız"></textarea>
+                        <span asp-validation-for="SahipNotu" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Randevu Talebi Oluştur</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* ---------- Sağ: AJAX ile yüklenen boş saatler ---------- *@
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header fw-semibold">Boş Saatler</div>
+            <div class="card-body" id="uygunSaatler">
+                <div class="text-muted">Boş saatleri görmek için hizmet ve tarih seçin.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // jQuery + AJAX: hizmet veya tarih değişince sunucudan boş saatleri JSON olarak al,
+        // sayfayı yenilemeden sağ panele çiz. Bir saate tıklanınca hekim ve saat forma yazılır.
+        $(function () {
+            var $hizmet = $('#HizmetId');
+            var $tarih = $('#Tarih');
+            var $panel = $('#uygunSaatler');
+
+            // Sunucudan gelen metni HTML'e güvenli şekilde yazmak için (XSS'e karşı)
+            function guvenli(metin) { return $('<div>').text(metin).html(); }
+
+            function yukle() {
+                var hizmetId = $hizmet.val();
+                var tarih = $tarih.val();
+                if (!hizmetId || !tarih) {
+                    $panel.html('<div class="text-muted">Boş saatleri görmek için hizmet ve tarih seçin.</div>');
+                    return;
+                }
+
+                $panel.html('<div class="text-muted">Yükleniyor...</div>');
+
+                $.getJSON('@Url.Action("UygunSaatler")', { hizmetId: hizmetId, tarih: tarih })
+                    .done(function (sonuc) {
+                        var html = '<div class="small text-muted mb-2">' + guvenli(sonuc.hizmetAdi) + ' · ' + sonuc.sureDakika + ' dakika</div>';
+
+                        if (sonuc.bilgi) {
+                            html += '<div class="alert alert-warning py-2">' + guvenli(sonuc.bilgi) + '</div>';
+                        }
+
+                        $.each(sonuc.hekimler, function (i, hekim) {
+                            html += '<div class="mb-3"><div class="fw-semibold">' + guvenli(hekim.veterinerAdi) + '</div>';
+                            html += '<div class="small text-muted">' + guvenli(hekim.uzmanliklar.join(', ')) + '</div>';
+                            html += '<div class="d-flex flex-wrap gap-1 mt-1">';
+                            $.each(hekim.bosSaatler, function (j, saat) {
+                                var kisa = saat.substring(0, 5); // "09:15:00" -> "09:15"
+                                html += '<button type="button" class="btn btn-sm btn-outline-success saat-sec" ' +
+                                        'data-hekim="' + hekim.veterinerId + '" data-saat="' + kisa + '">' + kisa + '</button>';
+                            });
+                            html += '</div></div>';
+                        });
+
+                        $panel.html(html);
+                    })
+                    .fail(function () {
+                        $panel.html('<div class="alert alert-danger py-2">Boş saatler yüklenemedi.</div>');
+                    });
+            }
+
+            $hizmet.on('change', yukle);
+            $tarih.on('change', yukle);
+
+            $panel.on('click', '.saat-sec', function () {
+                $('#VeterinerId').val($(this).data('hekim')).trigger('change');
+                $('#Saat').val($(this).data('saat')).trigger('change');
+                $panel.find('.saat-sec').removeClass('active');
+                $(this).addClass('active');
+            });
+
+            yukle(); // sayfa açılırken (veya hata sonrası geri dönüldüğünde) seçili değerlerle yükle
+        });
+    </script>
+}

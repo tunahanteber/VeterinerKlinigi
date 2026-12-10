@@ -66,6 +66,16 @@ namespace VeterinerKlinigi.Controllers
                 return NotFound(); // başkasının hayvanı da olsa, hiç olmasa da aynı cevap
 
             ViewBag.AsiTakvimi = await _asiServisi.AsiTakvimiGetirAsync(id, KullaniciId);
+
+            // Hayvanın randevu geçmişi ve muayene notları
+            ViewBag.Randevular = await _db.Randevular.AsNoTracking()
+                .Include(r => r.Hizmet)
+                .Include(r => r.Veteriner)
+                .Include(r => r.MuayeneNotu)
+                .Where(r => r.EvcilHayvanId == id)
+                .OrderByDescending(r => r.BaslangicZamani)
+                .ToListAsync();
+
             return View(hayvan);
         }
 

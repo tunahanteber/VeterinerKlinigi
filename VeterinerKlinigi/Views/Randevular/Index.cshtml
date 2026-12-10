@@ -1,0 +1,85 @@
+@using System.Globalization
+@using VeterinerKlinigi.Yardimcilar
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var tr = new CultureInfo("tr-TR");
+    var simdi = DateTime.Now;
+
+    var yaklasanlar = Model.Where(r => r.BaslangicZamani > simdi &&
+        (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+        .OrderBy(r => r.BaslangicZamani).ToList();
+    var digerleri = Model.Except(yaklasanlar).ToList();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Randevularım</h1>
+    <a asp-action="Create" class="btn btn-success">+ Randevu Al</a>
+</div>
+
+<h2 class="h5">Yaklaşan Randevular</h2>
+@if (!yaklasanlar.Any())
+{
+    <p class="text-muted">Yaklaşan randevunuz yok.</p>
+}
+else
+{
+    <table class="table align-middle mb-5">
+        <thead>
+            <tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th>Ücret</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in yaklasanlar)
+            {
+                <tr>
+                    <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy ddd HH:mm", tr)</td>
+                    <td>@r.EvcilHayvan?.Ad</td>
+                    <td>@r.Hizmet?.Ad <span class="text-muted small">(@r.SureDakika dk)</span></td>
+                    <td>@r.Veteriner?.AdSoyad</td>
+                    <td class="text-nowrap">@r.Ucret.ToString("N2", tr) ₺</td>
+                    <td><span class="badge @r.Durum.DurumRengi()">@r.Durum.GorunenAd()</span></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2 class="h5">Geçmiş ve Sonuçlanan Randevular</h2>
+@if (!digerleri.Any())
+{
+    <p class="text-muted">Kayıt yok.</p>
+}
+else
+{
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in digerleri)
+            {
+                <tr>
+                    <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm", tr)</td>
+                    <td>@r.EvcilHayvan?.Ad</td>
+                    <td>@r.Hizmet?.Ad</td>
+                    <td>@r.Veteriner?.AdSoyad</td>
+                    <td>
+                        <span class="badge @r.Durum.DurumRengi()">@r.Durum.GorunenAd()</span>
+                        @if (r.MuayeneNotu != null)
+                        {
+                            <span class="badge text-bg-light border">Muayene notu var</span>
+                        }
+                    </td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

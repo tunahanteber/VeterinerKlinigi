@@ -5,6 +5,7 @@
 @{
     ViewData["Title"] = Model.Ad;
     var takvim = (AsiTakvimiDto?)ViewBag.AsiTakvimi;
+    var randevular = (List<Randevu>)ViewBag.Randevular;
     var tr = new CultureInfo("tr-TR");
 
     // Yaklaşan aşı rozetinin rengi ve yazısı
@@ -43,6 +44,7 @@
             <dt class="col-sm-4">Kilo</dt>
             <dd class="col-sm-8">@Model.Kilo.ToString("0.##", tr) kg</dd>
         </dl>
+        <a asp-controller="Randevular" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-success">Randevu Al</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Tüm Hayvanlarım</a>
@@ -99,6 +101,34 @@ else
                         <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                         <a asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                     </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* ---------- Randevu geçmişi ve muayene notları ---------- *@
+<h2 class="h4 mt-5 mb-2">Randevular ve Muayene Notları</h2>
+@if (!randevular.Any())
+{
+    <p class="text-muted">Henüz randevu yok.</p>
+}
+else
+{
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr><th>Tarih</th><th>Hizmet</th><th>Hekim</th><th>Durum</th><th>Muayene Notu</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in randevular)
+            {
+                <tr>
+                    <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@r.Hizmet?.Ad</td>
+                    <td>@r.Veteriner?.AdSoyad</td>
+                    <td><span class="badge @r.Durum.DurumRengi()">@r.Durum.GorunenAd()</span></td>
+                    <td class="small">@(r.MuayeneNotu?.Teshis ?? "-")</td>
+                    <td class="text-end"><a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
                 </tr>
             }
         </tbody>
