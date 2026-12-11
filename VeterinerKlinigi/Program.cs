@@ -48,6 +48,25 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // REST API (/api/...) isteklerinde giriş sayfasına YÖNLENDİRME yapma; doğru HTTP kodunu döndür:
+    // giriş yapılmamışsa 401 Unauthorized, yetki yoksa 403 Forbidden.
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Servis katmanı: iş kuralları burada. MVC, API ve MCP aynı servisleri kullanır.
@@ -68,6 +87,10 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
 });
 
+// REST API dokümantasyonu ve test sayfası (Swagger): /swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 var app = builder.Build();
 
 // ---------- Başlangıç verileri (roller, admin, veterinerler, örnek üye) ----------
@@ -80,6 +103,10 @@ using (var scope = app.Services.CreateScope())
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
+
+    // Swagger sadece geliştirme ortamında açık: https://localhost:7138/swagger
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 else
 {
