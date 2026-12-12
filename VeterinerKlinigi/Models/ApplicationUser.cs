@@ -20,6 +20,14 @@ namespace VeterinerKlinigi.Models
         [NotMapped]
         public string AdSoyad => $"{Ad} {Soyad}".Trim();
 
+        // ---- MCP kişisel erişim anahtarı ----
+        // Anahtarın KENDİSİ değil, SHA-256 özeti saklanır (şifreler gibi).
+        // Veritabanı ele geçirilse bile anahtar geri elde edilemez.
+        [StringLength(64)]
+        public string? McpAnahtarOzeti { get; set; }
+
+        public DateTime? McpAnahtarTarihi { get; set; }
+
         // Bir hayvan sahibinin birden fazla evcil hayvanı olabilir (1-N ilişki).
         public ICollection<EvcilHayvan> EvcilHayvanlar { get; set; } = new List<EvcilHayvan>();
     }

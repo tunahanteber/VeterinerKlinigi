@@ -1,0 +1,81 @@
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı";
+    var anahtarVar = (bool)ViewBag.AnahtarVar;
+    var anahtarTarihi = (DateTime?)ViewBag.AnahtarTarihi;
+    var yeniAnahtar = ViewBag.YeniAnahtar as string;
+    var mcpAdresi = (string)ViewBag.McpAdresi;
+}
+
+<h1 class="h3 mb-2">Yapay Zekâ Asistanı (MCP)</h1>
+<p class="text-muted" style="max-width: 820px;">
+    Claude Desktop, VS Code gibi bir yapay zekâ asistanını kliniğimize bağlayarak
+    <em>"Pamuk'un bir sonraki aşısı ne zaman?"</em> veya
+    <em>"Yarın Genel Muayene için boş saat var mı?"</em> gibi sorular sorabilir, randevu talebi oluşturabilirsiniz.
+    Asistan yalnızca <strong>sizin</strong> hayvanlarınızın bilgilerine erişebilir.
+</p>
+
+@if (yeniAnahtar != null)
+{
+    <div class="alert alert-warning" style="max-width: 820px;">
+        <strong>Yeni erişim anahtarınız:</strong> bu anahtar güvenlik nedeniyle <u>yalnızca şimdi</u> gösterilir; kopyalayıp saklayın.
+        <div class="input-group mt-2">
+            <input id="anahtar" type="text" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+            <button class="btn btn-outline-dark" type="button"
+                    onclick="navigator.clipboard.writeText(document.getElementById('anahtar').value); this.textContent='Kopyalandı';">
+                Kopyala
+            </button>
+        </div>
+    </div>
+}
+
+<div class="card mb-4" style="max-width: 820px;">
+    <div class="card-body">
+        <h2 class="h5">Erişim Anahtarı</h2>
+        @if (anahtarVar)
+        {
+            <p class="mb-3">
+                <span class="badge text-bg-success">Aktif</span>
+                Oluşturulma: @anahtarTarihi?.ToString("dd.MM.yyyy HH:mm")
+            </p>
+        }
+        else
+        {
+            <p class="mb-3"><span class="badge text-bg-secondary">Anahtar yok</span></p>
+        }
+
+        <div class="d-flex gap-2">
+            <form asp-action="AnahtarOlustur" method="post"
+                  onsubmit="return @(anahtarVar ? "confirm('Yeni anahtar oluşturulursa eski anahtar çalışmaz. Devam edilsin mi?')" : "true");">
+                <button type="submit" class="btn btn-primary">@(anahtarVar ? "Yeni Anahtar Oluştur" : "Anahtar Oluştur")</button>
+            </form>
+            @if (anahtarVar)
+            {
+                <form asp-action="AnahtarIptal" method="post">
+                    <button type="submit" class="btn btn-outline-danger">Anahtarı İptal Et</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 820px;">
+    <div class="card-body">
+        <h2 class="h5">Bağlantı Bilgileri</h2>
+        <dl class="row mb-3">
+            <dt class="col-sm-4">MCP adresi</dt>
+            <dd class="col-sm-8"><code>@mcpAdresi</code></dd>
+            <dt class="col-sm-4">Taşıma (transport)</dt>
+            <dd class="col-sm-8">Streamable HTTP</dd>
+            <dt class="col-sm-4">Kimlik doğrulama</dt>
+            <dd class="col-sm-8"><code>Authorization: Bearer &lt;anahtarınız&gt;</code></dd>
+        </dl>
+
+        <h3 class="h6">Araçlar</h3>
+        <ul class="small mb-0">
+            <li><code>uygun_saatler(hizmetId, tarih)</code> – o gün boş olan hekim ve saatler</li>
+            <li><code>asi_takvimi(hayvanAdi)</code> – geçmiş ve yaklaşan aşılar</li>
+            <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarih, saat)</code> – "Bekliyor" durumunda randevu (veri yazar)</li>
+            <li><code>hizmetleri_listele()</code>, <code>evcil_hayvanlarim()</code> – yardımcı araçlar</li>
+        </ul>
+    </div>
+</div>

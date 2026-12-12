@@ -2,7 +2,9 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Mcp;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.Services;
 
@@ -87,6 +89,30 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
 });
 
+// ---------- MCP (Model Context Protocol) sunucusu ----------
+// Yapay zekâ asistanları (Claude Desktop, VS Code, MCP Inspector) /mcp adresine bağlanıp
+// Mcp/KlinikAraclari.cs içindeki araçları çağırabilir. Araçlar yine aynı servis katmanını kullanır.
+builder.Services.AddHttpContextAccessor();
+
+// MCP isteklerinde kimlik: "Authorization: Bearer vk_..." başlığındaki kişisel erişim anahtarı.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarDogrulayici>(McpAnahtarDogrulayici.SemaAdi, null);
+
+builder.Services.AddAuthorization(options =>
+{
+    // MCP ucu SADECE geçerli anahtarı olan Üyeler (hayvan sahipleri) içindir.
+    options.AddPolicy(McpAnahtarDogrulayici.PolitikaAdi, politika =>
+    {
+        politika.AddAuthenticationSchemes(McpAnahtarDogrulayici.SemaAdi);
+        politika.RequireAuthenticatedUser();
+        politika.RequireRole(Roller.Uye);
+    });
+});
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()          // Streamable HTTP
+    .WithToolsFromAssembly();     // [McpServerToolType] sınıflarını otomatik bulur
+
 // REST API dokümantasyonu ve test sayfası (Swagger): /swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -135,6 +161,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// MCP ucu: https://localhost:7138/mcp  (anahtarsız veya geçersiz anahtarla 401 döner)
+app.MapMcp("/mcp").RequireAuthorization(McpAnahtarDogrulayici.PolitikaAdi);
 
 // Area rotası (ör. /Admin/Hizmetler/Edit/3). Varsayılan rotadan ÖNCE tanımlanmalı.
 app.MapControllerRoute(
