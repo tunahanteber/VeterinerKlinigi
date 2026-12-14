@@ -141,6 +141,10 @@ else
 }
 
 app.UseHttpsRedirection();
+// API ve MCP dışındaki isteklerde 404/403 için Türkçe hata sayfası göster.
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    dal => dal.UseStatusCodePagesWithReExecute("/Hata/{0}"));
 
 // Çalışma anında yüklenen dosyalar (wwwroot/uploads altındaki hayvan fotoğrafları) için.
 // MapStaticAssets sadece derleme anında var olan dosyaları sunar; yüklenen fotoğraflar için bu satır gerekli.
