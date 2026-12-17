@@ -72,13 +72,7 @@ Uygulama ilk çalıştığında roller ve örnek veriler otomatik oluşturulur (
 
 İş kuralları (çakışma kontrolü, uygun saat hesabı, onay/red, aşı takvimi, raporlar) yalnızca **servis katmanında** yazılmıştır. MVC sayfaları, REST API ve MCP araçları aynı servisleri çağırır; böylece kurallar tek bir yerde tutulur.
 
-```mermaid
-flowchart LR
-    A[MVC Controller'lar<br/>Razor sayfaları] --> S
-    B[REST API<br/>/api/...] --> S
-    C[MCP araçları<br/>/mcp] --> S
-    S[Servis Katmanı<br/>RandevuService · AsiService · RaporService] --> D[(ApplicationDbContext<br/>EF Core → SQL Server)]
-```
+![Mimari: tek servis katmanı](docs/ekran/mimari.png)
 
 | Klasör | İçerik |
 |---|---|
@@ -92,107 +86,7 @@ flowchart LR
 
 ## 5. Veritabanı Modeli (ER Diyagramı)
 
-```mermaid
-erDiagram
-    KLINIK ||--o{ KLINIK_CALISMA_SAATI : "çalışma saatleri"
-    KLINIK ||--o{ HIZMET : sunar
-    KLINIK ||--o{ VETERINER : "çalışır"
-    VETERINER }o--o{ UZMANLIK : "VeterinerUzmanliklari"
-    VETERINER }o--o{ HIZMET : "VeterinerHizmetleri"
-    VETERINER ||--o{ MUSAITLIK_SAATI : "müsaitlik"
-    KULLANICI |o--o| VETERINER : "hekim hesabı"
-    KULLANICI ||--o{ EVCIL_HAYVAN : "sahibidir"
-    EVCIL_HAYVAN ||--o{ ASI_KAYDI : "aşıları"
-    EVCIL_HAYVAN ||--o{ RANDEVU : alır
-    VETERINER ||--o{ RANDEVU : yürütür
-    HIZMET ||--o{ RANDEVU : "için"
-    RANDEVU ||--o| MUAYENE_NOTU : "sonucu"
-
-    KLINIK {
-        int Id PK
-        string Ad
-        string Adres
-        string Telefon
-    }
-    KLINIK_CALISMA_SAATI {
-        int Id PK
-        int KlinikId FK
-        DayOfWeek Gun
-        TimeOnly AcilisSaati
-        TimeOnly KapanisSaati
-        bool KapaliMi
-    }
-    HIZMET {
-        int Id PK
-        int KlinikId FK
-        string Ad
-        int SureDakika
-        decimal Ucret
-        bool AktifMi
-    }
-    UZMANLIK {
-        int Id PK
-        string Ad
-    }
-    VETERINER {
-        int Id PK
-        int KlinikId FK
-        string KullaniciId FK "AspNetUsers, benzersiz"
-        string Unvan
-        string Ad
-        string Soyad
-    }
-    MUSAITLIK_SAATI {
-        int Id PK
-        int VeterinerId FK
-        DayOfWeek Gun
-        TimeOnly BaslangicSaati
-        TimeOnly BitisSaati
-    }
-    KULLANICI {
-        string Id PK "AspNetUsers (Identity)"
-        string Ad
-        string Soyad
-        string Email
-        string McpAnahtarOzeti "SHA-256 özeti"
-    }
-    EVCIL_HAYVAN {
-        int Id PK
-        string SahipId FK
-        string Ad
-        HayvanTuru Tur
-        string Irk
-        DateOnly DogumTarihi
-        decimal Kilo
-        string FotografYolu
-    }
-    ASI_KAYDI {
-        int Id PK
-        int EvcilHayvanId FK
-        string AsiAdi
-        DateOnly YapilmaTarihi
-        DateOnly SonrakiDozTarihi
-    }
-    RANDEVU {
-        int Id PK
-        int EvcilHayvanId FK
-        int VeterinerId FK
-        int HizmetId FK
-        DateTime BaslangicZamani
-        DateTime BitisZamani
-        int SureDakika "anlık kopya"
-        decimal Ucret "anlık kopya"
-        RandevuDurumu Durum
-        string RedNedeni
-    }
-    MUAYENE_NOTU {
-        int Id PK
-        int RandevuId FK "benzersiz (1-1)"
-        string Teshis
-        string Tedavi
-        string Oneriler
-    }
-```
+![ER diyagramı](docs/ekran/er-diyagrami.png)
 
 **Model hakkında notlar**
 
