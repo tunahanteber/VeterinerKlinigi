@@ -1,8 +1,60 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 border">
+    <h1 class="display-5 fw-bold">Pati Dostu Veteriner Kliniği</h1>
+    <p class="lead col-lg-8">
+        Evcil dostlarınızın randevularını, aşı takvimini ve muayene geçmişini tek yerden takip edin.
+        Size uygun hekimi ve boş saati seçin, randevu talebiniz hekim onayıyla kesinleşsin.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary btn-lg" asp-controller="UygunSaatler" asp-action="Index">Müsait Saatleri Gör</a>
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Hesap" asp-action="Kayit">Kayıt Ol</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
+        }
+        else if (User.IsInRole("Uye"))
+        {
+            <a class="btn btn-success btn-lg" asp-controller="Randevular" asp-action="Create">Randevu Al</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Uygun saatte randevu</h2>
+                <p class="card-text text-muted">
+                    Hizmeti ve tarihi seçin; hekimlerin çalışma saatleri ve hizmet süresine göre boş saatler
+                    anında listelensin. Çakışan saatlere randevu verilmez.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Aşı takvimi</h2>
+                <p class="card-text text-muted">
+                    Her evcil hayvanın aşı geçmişi ve bir sonraki doz tarihi tutulur; yaklaşan ve geciken
+                    aşılar renkli olarak gösterilir.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Yapay zekâ asistanı ile erişim</h2>
+                <p class="card-text text-muted">
+                    Claude veya VS Code gibi bir yapay zekâ asistanına "Pamuk'un bir sonraki aşısı ne zaman?"
+                    diye sorun; asistan cevabı MCP sunucumuz üzerinden doğrudan bu uygulamadan alsın.
+                </p>
+            </div>
+        </div>
+    </div>
 </div>
